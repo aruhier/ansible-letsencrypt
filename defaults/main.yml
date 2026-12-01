@@ -5,10 +5,12 @@
   letsencrypt_authenticator: webroot
   letsencrypt_email: "webmaster@{{ ansible_facts.domain }}"
   letsencrypt_command: "certbot -n --agree-tos  {% if letsencrypt_rsa_key_size is defined %}--rsa-key-size {{ letsencrypt_rsa_key_size }}{% endif %} --text --email {{ letsencrypt_email }} {% if letsencrypt_server is defined %}--server {{ letsencrypt_server }}{% endif %} --expand"
+  # Random time per host (seeded: stable across runs), so that hosts don't all
+  # hit Let's Encrypt at the same time.
   letsencrypt_renewal_frequency:
     day: "*"
-    hour: 0
-    minute: 0
+    hour: "{{ 24 | random(seed=inventory_hostname ~ '-hour') }}"
+    minute: "{{ 60 | random(seed=inventory_hostname ~ '-minute') }}"
   letsencrypt_renewal_command_args: ''
   letsencrypt_standalone_command_args: ''
 
