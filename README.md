@@ -6,13 +6,11 @@ it will use the standalone authenticator. This is handy for generating certs on 
 the web server has been configured or even installed.
 
 # Supported platforms
-- Debian Jessie
-- Debian Stretch
+- Debian
+- Arch Linux
+- Alpine
 
-On other platforms this role will try to install letsencrypt using pip, which is not officially supported and may break over upgrades at least.
-
-If you test it on other platforms please let me know the results (positive or
-otherwise) so I can document them here and/or fix the issue.
+certbot must already be installed.
 
 Requires Ansible >= 2.0
 
@@ -28,8 +26,6 @@ The following variables are available:
 `letsencrypt_rsa_key_size` allows to specify a size for the generated key.
 
 `letsencrypt_cert_domains` is a list of domains you wish to get a certificate for. It defaults to a single item with the value of `{{ ansible_fqdn }}`.
-
-`letsencrypt_install_directory` should probably be left alone, but if you set it, it will change where the letsencrypt program is installed.
 
 `letsencrypt_renewal_command_args` add arguments to the `letsencrypt renewal` command that gets run using cron.  For example, use the renewal hooks to restart a web server.
 
