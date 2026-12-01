@@ -31,7 +31,7 @@
 
 - name: Remove the copy deploy hook when nothing is copied anymore
   file:
-    path: /etc/letsencrypt/renewal-hooks/deploy/ansible-copy-certs.sh
+    path: /etc/letsencrypt/renewal-hooks/deploy/10-ansible-copy-certs.sh
     state: absent
   become: yes
   when: letsencrypt_cert_copies | length == 0

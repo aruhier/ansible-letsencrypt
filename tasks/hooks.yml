@@ -6,11 +6,11 @@
     mode: 0755
   become: yes
 
-# Sorted after ansible-copy-certs.sh, so they run after it.
+# certbot runs them sorted by name: after 10-ansible-copy-certs.sh.
 - name: Install the deploy hooks
   copy:
     content: "{{ item.content }}"
-    dest: "/etc/letsencrypt/renewal-hooks/deploy/ansible-hook-{{ item.name }}"
+    dest: "/etc/letsencrypt/renewal-hooks/deploy/20-ansible-{{ item.name }}"
     owner: root
     group: root
     mode: 0755
@@ -23,7 +23,7 @@
 - name: List the installed deploy hooks
   find:
     paths: /etc/letsencrypt/renewal-hooks/deploy
-    patterns: "ansible-hook-*"
+    patterns: "20-ansible-*"
   register: _letsencrypt_deploy_hooks_installed
   become: yes
 
@@ -32,13 +32,13 @@
     path: "{{ item.path }}"
     state: absent
   become: yes
-  when: (item.path | basename | regex_replace('^ansible-hook-', '')) not in (letsencrypt_deploy_hooks | map(attribute='name') | list)
+  when: (item.path | basename | regex_replace('^20-ansible-', '')) not in (letsencrypt_deploy_hooks | map(attribute='name') | list)
   loop: "{{ _letsencrypt_deploy_hooks_installed.files }}"
   loop_control:
     label: "{{ item.path }}"
 
 - name: Run the new or changed deploy hooks
-  command: "/etc/letsencrypt/renewal-hooks/deploy/ansible-hook-{{ item[0].item.name }}"
+  command: "/etc/letsencrypt/renewal-hooks/deploy/20-ansible-{{ item[0].item.name }}"
   environment:
     RENEWED_LINEAGE: "/etc/letsencrypt/live/{{ item[1] | first }}"
     RENEWED_DOMAINS: "{{ item[1] | join(' ') }}"

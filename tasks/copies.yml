@@ -9,7 +9,7 @@
 - name: Install the deploy hook copying the certificates
   template:
     src: copy-certs.sh.j2
-    dest: /etc/letsencrypt/renewal-hooks/deploy/ansible-copy-certs.sh
+    dest: /etc/letsencrypt/renewal-hooks/deploy/10-ansible-copy-certs.sh
     owner: root
     group: root
     mode: 0755
@@ -17,7 +17,7 @@
 
 # The deploy hooks directory is only run by "certbot renew".
 - name: Copy the certificates
-  command: /etc/letsencrypt/renewal-hooks/deploy/ansible-copy-certs.sh
+  command: /etc/letsencrypt/renewal-hooks/deploy/10-ansible-copy-certs.sh
   register: _letsencrypt_copy_certs
   changed_when: _letsencrypt_copy_certs.stdout | length > 0
   become: yes
