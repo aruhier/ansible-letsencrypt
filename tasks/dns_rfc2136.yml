@@ -36,3 +36,4 @@
     creates: "/etc/letsencrypt/live/{{ item | first }}/fullchain.pem"
   become: yes
   with_items: "{{ letsencrypt_cert_domains }}"
+

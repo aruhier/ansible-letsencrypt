@@ -34,6 +34,9 @@
   #   group: foo
   letsencrypt_cert_copies: []
 
+  # Scripts run after each renewal: [{name: ..., content: ...}]
+  letsencrypt_deploy_hooks: []
+
   # Add a cron job running "certbot renew" at letsencrypt_renewal_frequency,
   # for distros where the certbot package doesn't schedule it.
   letsencrypt_renewal_cron: false

@@ -22,6 +22,9 @@
   include_tasks: dns_rfc2136.yml
   when: letsencrypt_authenticator == "dns-rfc2136"
 
+- name: Switch the existing certificates to the authenticator
+  include_tasks: authenticator.yml
+
 - name: Copy the certificates for the daemons
   include_tasks: copies.yml
   when: letsencrypt_cert_copies | length > 0
@@ -32,6 +35,9 @@
     state: absent
   become: yes
   when: letsencrypt_cert_copies | length == 0
+
+- name: Install the deploy hooks
+  include_tasks: hooks.yml
 
 - name: Schedule the renewal
   cron:

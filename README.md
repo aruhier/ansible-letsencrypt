@@ -39,11 +39,13 @@ The following variables are available:
 
 `ssl_certificate` and `ssl_certificate_key` symlinks the certificates to provided path if both are set.
 
-`letsencrypt_authenticator` is `webroot` (default, falls back to standalone), `standalone`, or `dns-rfc2136`.
+`letsencrypt_authenticator` is `webroot` (default, falls back to standalone), `standalone`, or `dns-rfc2136`. Changing it switches the existing certificates (`certbot reconfigure`).
 
 With `dns-rfc2136`, certbot proves control of the domain with a DNS-01 challenge: it pushes the TXT record by dynamic update (RFC 2136) to `letsencrypt_dns_rfc2136_server`, signed with the TSIG key `letsencrypt_dns_rfc2136_key_name` / `letsencrypt_dns_rfc2136_key_secret` (keep the secret in a vault). No open port or public A/AAAA record is needed. The certbot-dns-rfc2136 plugin is installed by the role, and a certificate is only requested when it doesn't exist yet.
 
 `letsencrypt_cert_copies` copies `fullchain.pem` and `privkey.pem` of a certificate to a directory owned by a daemon that can't read `/etc/letsencrypt`. A deploy hook keeps the copies up to date on renewal.
+
+`letsencrypt_deploy_hooks` is a list of scripts (`name`, `content`) run after each renewal, e.g. to reload a daemon.
 
 `letsencrypt_renewal_cron` adds a cron job running `certbot renew` at `letsencrypt_renewal_frequency`, for distros where the certbot package doesn't schedule it (e.g. Alpine).
 

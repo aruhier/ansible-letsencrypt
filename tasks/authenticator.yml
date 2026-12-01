@@ -1,0 +1,28 @@
+---
+- name: Check the authenticator of the existing certificates
+  command: "grep -qx 'authenticator = {{ letsencrypt_authenticator }}' /etc/letsencrypt/renewal/{{ item | first }}.conf"
+  register: _letsencrypt_authenticator_check
+  changed_when: false
+  failed_when: false
+  become: yes
+  with_items: "{{ letsencrypt_cert_domains }}"
+
+- name: Switch the existing certificates to {{ letsencrypt_authenticator }}
+  command: "certbot reconfigure -n --cert-name {{ item.item | first }} {{ _letsencrypt_authenticator_args[letsencrypt_authenticator] }}"
+  vars:
+    _letsencrypt_authenticator_args:
+      webroot: "-a webroot -w {{ letsencrypt_webroot_path }}"
+      standalone: "-a standalone {{ letsencrypt_standalone_command_args }}"
+      dns-rfc2136: "-a dns-rfc2136 --dns-rfc2136-credentials /etc/letsencrypt/rfc2136.ini --dns-rfc2136-propagation-seconds {{ letsencrypt_dns_rfc2136_propagation_seconds }}"
+  become: yes
+  when: item.rc == 1
+  loop: "{{ _letsencrypt_authenticator_check.results }}"
+  loop_control:
+    label: "{{ item.item | first }}"
+
+- name: Remove the RFC 2136 credentials when not used anymore
+  file:
+    path: /etc/letsencrypt/rfc2136.ini
+    state: absent
+  become: yes
+  when: letsencrypt_authenticator != "dns-rfc2136"
