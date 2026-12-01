@@ -11,3 +11,27 @@
     minute: 0
   letsencrypt_renewal_command_args: ''
   letsencrypt_standalone_command_args: ''
+
+  # letsencrypt_authenticator can also be "dns-rfc2136": DNS-01, the TXT
+  # record is pushed by dynamic update (RFC 2136) with a TSIG key. No open port
+  # nor public A/AAAA record needed.
+  letsencrypt_dns_rfc2136_server: ""
+  letsencrypt_dns_rfc2136_port: 53
+  letsencrypt_dns_rfc2136_key_name: ""
+  letsencrypt_dns_rfc2136_key_algorithm: HMAC-SHA256
+  # Base64 TSIG secret: put it in a vault.
+  letsencrypt_dns_rfc2136_key_secret: ""
+  letsencrypt_dns_rfc2136_propagation_seconds: 60
+  letsencrypt_dns_rfc2136_package: "{{ 'python3-certbot-dns-rfc2136' if ansible_facts.os_family == 'Debian' else 'certbot-dns-rfc2136' }}"
+
+  # Copies of certificates for daemons that can't read /etc/letsencrypt, kept
+  # up to date by a deploy hook. The owner must exist.
+  # - cert: example.org   # first domain of the certificate
+  #   dest: /etc/foo/tls  # gets fullchain.pem and privkey.pem
+  #   owner: foo
+  #   group: foo
+  letsencrypt_cert_copies: []
+
+  # Add a cron job running "certbot renew" at letsencrypt_renewal_frequency,
+  # for distros where the certbot package doesn't schedule it.
+  letsencrypt_renewal_cron: false

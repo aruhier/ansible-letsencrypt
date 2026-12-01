@@ -1,0 +1,38 @@
+---
+- name: Check the RFC 2136 settings
+  assert:
+    that:
+      - letsencrypt_dns_rfc2136_server | length > 0
+      - letsencrypt_dns_rfc2136_key_name | length > 0
+      - letsencrypt_dns_rfc2136_key_secret | length > 0
+      - letsencrypt_dns_rfc2136_key_secret != "CHANGEME"
+    fail_msg: "Set letsencrypt_dns_rfc2136_server, letsencrypt_dns_rfc2136_key_name and letsencrypt_dns_rfc2136_key_secret."
+
+- name: Install the certbot RFC 2136 plugin
+  package:
+    name: "{{ letsencrypt_dns_rfc2136_package }}"
+    state: present
+  become: yes
+
+- name: Ensure /etc/letsencrypt exists
+  file:
+    path: /etc/letsencrypt
+    state: directory
+    mode: 0755
+  become: yes
+
+- name: Install the RFC 2136 credentials
+  template:
+    src: rfc2136.ini.j2
+    dest: /etc/letsencrypt/rfc2136.ini
+    owner: root
+    group: root
+    mode: 0600
+  become: yes
+
+- name: Get the certificate using the dns-rfc2136 authenticator
+  command: "{{ letsencrypt_command }} -a dns-rfc2136 --dns-rfc2136-credentials /etc/letsencrypt/rfc2136.ini --dns-rfc2136-propagation-seconds {{ letsencrypt_dns_rfc2136_propagation_seconds }} certonly --cert-name {{ item | first }} {% for domain in item %}-d {{ domain }} {% endfor %}"
+  args:
+    creates: "/etc/letsencrypt/live/{{ item | first }}/fullchain.pem"
+  become: yes
+  with_items: "{{ letsencrypt_cert_domains }}"

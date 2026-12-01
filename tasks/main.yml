@@ -5,6 +5,7 @@
     state: directory
     follow: yes
   become: yes
+  when: letsencrypt_authenticator == "webroot"
 
 - name: Attempt to get the certificate using the webroot authenticator
   command: "{{ letsencrypt_command }} --webroot -w {{ letsencrypt_webroot_path }} certonly {% for domain in item %}-d {{ domain }} {% endfor %}"
@@ -14,4 +15,30 @@
 
 - name: Attempt to get the certificate using the standalone authenticator (in case eg the webserver isn't running yet)
   command: "{{ letsencrypt_command }} -a standalone auth {% for domain in item %}-d {{ domain }} {% endfor %}"
+  when: letsencrypt_authenticator in ["webroot", "standalone"]
   with_items: "{{ letsencrypt_cert_domains }}"
+
+- name: Get the certificate using DNS-01 (RFC 2136)
+  include_tasks: dns_rfc2136.yml
+  when: letsencrypt_authenticator == "dns-rfc2136"
+
+- name: Copy the certificates for the daemons
+  include_tasks: copies.yml
+  when: letsencrypt_cert_copies | length > 0
+
+- name: Remove the copy deploy hook when nothing is copied anymore
+  file:
+    path: /etc/letsencrypt/renewal-hooks/deploy/ansible-copy-certs.sh
+    state: absent
+  become: yes
+  when: letsencrypt_cert_copies | length == 0
+
+- name: Schedule the renewal
+  cron:
+    name: "certbot renew"
+    job: "certbot renew --quiet {{ letsencrypt_renewal_command_args }}"
+    day: "{{ letsencrypt_renewal_frequency.day }}"
+    hour: "{{ letsencrypt_renewal_frequency.hour }}"
+    minute: "{{ letsencrypt_renewal_frequency.minute }}"
+  become: yes
+  when: letsencrypt_renewal_cron
